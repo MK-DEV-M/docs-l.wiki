@@ -28,3 +28,31 @@ sysctl --system
 swapoff -a
 sed -i '/ swap / s/^/#/' /etc/fstab
 ```
+
+## Prepare Container runtime
+
+```
+apt-get update
+apt-get install -y containerd
+containerd config default >/etc/containerd/config.toml
+sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+systemctl enable --now containerd
+```
+
+## Prepare k8s
+
+```
+apt-get install -y gnupg          # gpg binary required once
+install -m0755 -d /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.33/deb/Release.key \
+  | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt.gpg
+chmod 0644 /etc/apt/keyrings/kubernetes-apt.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt.gpg] \
+https://pkgs.k8s.io/core:/stable:/v1.33/deb/ /" \
+> /etc/apt/sources.list.d/kubernetes.list
+
+apt-get update
+apt-get install -y kubelet kubeadm kubectl
+systemctl enable --now kubelet
+```

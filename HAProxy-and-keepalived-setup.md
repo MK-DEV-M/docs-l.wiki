@@ -18,24 +18,26 @@ sed -i 's/^ENABLED=.*/ENABLED=1/' /etc/default/haproxy #disable debians default 
 nano /etc/keepalived/keepalived.conf
 
     vrrp_instance VI_1 {
-    interface eno1           # adjust to your NIC name
+    state MASTER             # state BACKUP on other nodes
+    interface eth0           
     virtual_router_id 51
+    priority 100             # lower on the other nodes
     advert_int 1
+    nopreempt                
+
     authentication {
         auth_type PASS
-        auth_pass ChangeMeNow
+        auth_pass ChgMeNow    
     }
 
     virtual_ipaddress {
-        10.1.7.10/24 dev eno1
+        10.1.7.10/24          
     }
-
-    state BACKUP             # MASTER only on the highest-priority node
-    priority 120             # haprx-01
-    nopreempt                # master holds VIP until it fails
 
     track_process {
-        haproxy
+        haproxy               # leave only if haproxy is running
     }
     }
 
+
+systemctl restart keepalived

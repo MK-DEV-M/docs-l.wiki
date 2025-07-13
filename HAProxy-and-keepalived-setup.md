@@ -10,11 +10,13 @@
 # Config:
 
 ## Update, install components
+
+```
 apt-get update
 apt-get install -y haproxy keepalived
 systemctl enable haproxy keepalived
 sed -i 's/^ENABLED=.*/ENABLED=1/' /etc/default/haproxy #disable debians default haproxy config
-
+```
 ## Keepalived config
 nano /etc/keepalived/keepalived.conf
 
